@@ -1,0 +1,62 @@
+name: CI - Build & Test Fullstack App
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build & Test Backend + Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1️⃣ Clonar el repo
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2️⃣ Instalar .NET 8
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      # 3️⃣ Restaurar dependencias y compilar backend
+      - name: Restore and build backend
+        working-directory: ./backend
+        run: |
+          dotnet restore
+          dotnet build --configuration Release
+
+      # 4️⃣ Ejecutar tests (si existen)
+      - name: Run backend tests
+        working-directory: ./backend
+        run: |
+          if [ -d "Tests" ]; then
+            dotnet test --no-build --verbosity normal
+          else
+            echo "No hay tests definidos. Saltando paso..."
+          fi
+
+      # 5️⃣ Instalar Node y compilar frontend
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies & build frontend
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm run build
+
+      # 6️⃣ (Opcional) Publicar artefactos de build
+      - name: Upload build artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: |
+            backend/bin/Release/
+            frontend/build/

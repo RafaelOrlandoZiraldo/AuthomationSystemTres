@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+*.db
+*.sqlite
+*.user
+
+# Node
+node_modules/
+build/
+dist/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Misc
+.env
+.DS_Store
+.vscode/

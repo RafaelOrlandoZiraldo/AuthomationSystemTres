@@ -1,0 +1,1 @@
+python setup.py --repo https://github.com/usuario/AutoCargaProductos.git
